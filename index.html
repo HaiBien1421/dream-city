@@ -12250,7 +12250,12 @@ function updateSkyLife(dt, time) {
   const day = typeof tod === 'number' ? Math.max(0, Math.sin((tod - 0.25) * Math.PI * 2)) : 1;
   SKYLIFE.grp.visible = day > 0.15 && (typeof WX === 'undefined' || !WX.cur || WX.cur === 'clear');
   if (!SKYLIFE.grp.visible) return;
-  const cx0 = FPS.on ? camera.position.x : cam.tx, cz0 = FPS.on ? camera.position.z : cam.tz;
+  // tâm bay cố định trên bản đồ (trọng tâm vùng đã xây, tính lại 20 giây/lần) — không bám theo camera
+  SKYLIFE.ct = (SKYLIFE.ct || 0) - dt;
+  if (SKYLIFE.ct <= 0 || SKYLIFE.cx === undefined) { SKYLIFE.ct = 20; let sx = 0, sz = 0, n = 0; for (let i = 0; i < G * G; i += 3) { const c = cells[i]; if (c && c.t && c.t !== 'empty') { sx += i % G; sz += Math.floor(i / G); n++; } }
+    const tx = n ? sx / n + 0.5 : G / 2, tz = n ? sz / n + 0.5 : G / 2; if (SKYLIFE.cx === undefined) { SKYLIFE.cx = tx; SKYLIFE.cz = tz; } SKYLIFE.tx = tx; SKYLIFE.tz = tz; }
+  SKYLIFE.cx += (SKYLIFE.tx - SKYLIFE.cx) * Math.min(1, dt * 0.05); SKYLIFE.cz += (SKYLIFE.tz - SKYLIFE.cz) * Math.min(1, dt * 0.05);   // dời tâm rất chậm khi thành phố lớn dần
+  const cx0 = SKYLIFE.cx, cz0 = SKYLIFE.cz;
   for (const s of SKYLIFE.list) {
     s.a += s.w * dt; const x = cx0 + Math.cos(s.a) * s.R, z = cz0 + Math.sin(s.a) * s.R;
     s.o.position.set(x, s.h + Math.sin(time * 0.4 + s.bob) * 0.4, z);
