@@ -6448,7 +6448,7 @@ function rlLoad() {   // nạp mọi gói model Blender đã nén meshopt (windo
       o.traverse(m => {
         if (!m.isMesh) return; const src = m.material, key = src.name;
         m.userData.rel = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);   // biến đổi của mesh so với gốc model (gói nén có thể gắn scale/offset vào node)
-        if (!RL.mats[key]) { const t = toon({ color: '#ffffff', map: rlAtlas(src.map) }); t.name = key; if (key === 'City_Glass') { t.color.set('#c9d7ea').convertSRGBToLinear(); t.roughness = 0.12; t.metalness = 0.2; t.envMap = skyEnvMap(); t.envMapIntensity = 1.0; rlNightGlass(t); } RL.mats[key] = t; }   /* kính đậm, có bóng nắng như ref */
+        if (!RL.mats[key]) { const t = toon({ color: '#ffffff', map: rlAtlas(src.map) }); t.name = key; if (key === 'City_Color') t.side = THREE.DoubleSide;   /* chân đế/đồ thêm của postfx có mặt quay ngược → vẽ cả 2 mặt để không thủng tầng trệt */ if (key === 'City_Glass') { t.color.set('#c9d7ea').convertSRGBToLinear(); t.roughness = 0.12; t.metalness = 0.2; t.envMap = skyEnvMap(); t.envMapIntensity = 1.0; rlNightGlass(t); } RL.mats[key] = t; }   /* kính đậm, có bóng nắng như ref */
         const role = { City_Wall: 'wall', City_Roof: 'roof', City_Door: 'door' }[key];
         if (role) { const uv = m.geometry.attributes.uv; (RL.roleBase[name] = RL.roleBase[name] || {})[role] = uv ? uv.getX(0) : 0; }
         m.userData.rlKey = key; m.userData.rlRole = role;
