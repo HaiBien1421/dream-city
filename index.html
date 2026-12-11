@@ -5074,7 +5074,7 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
 const noNormal = new Set();
 function renderFrame(t) {
   post.uniforms.time.value = t; post.uniforms.invProj.value.copy(camera.projectionMatrixInverse); post.uniforms.camW.value.copy(camera.matrixWorld); post.uniforms.skyLift.value = (typeof FPS !== 'undefined' && FPS.on) ? 0 : Math.min(0.6, Math.max(0, cam.pitch * 0.9 - 0.02));
-  if (((renderFrame.n = (renderFrame.n || 0) + 1) % C.PERF_CULL.shadowEvery) === 0) renderer.shadowMap.needsUpdate = true;   // bóng đổ cập nhật cách quãng (mặt trời & xe đi chậm, mắt khó thấy)
+  if (((renderFrame.n = (renderFrame.n || 0) + 1) % (typeof QUALITY !== 'undefined' && QUALITY === 'sharp' ? 1 : C.PERF_CULL.shadowEvery)) === 0) renderer.shadowMap.needsUpdate = true;   // bóng đổ cập nhật cách quãng (mặt trời & xe đi chậm, mắt khó thấy)
   renderer.setRenderTarget(rtColor); renderer.render(scene, camera);
   const vis = []; for (const o of noNormal) { vis.push([o, o.visible]); o.visible = false; }
   const lv = lightFX.visible; lightFX.visible = false; noOutline.visible = false; for (const m of NO_OL_MATS) m.visible = false; scene.overrideMaterial = USE_A ? normDepthMat : normMat; renderer.setClearColor(0x8080ff, 1); renderer.setRenderTarget(rtNorm); renderer.render(scene, camera); scene.overrideMaterial = null; lightFX.visible = lv; noOutline.visible = true; for (const m of NO_OL_MATS) m.visible = true;
@@ -11675,7 +11675,7 @@ function perfTick(dt) {
   perfAcc += dt; perfN++; perfT += dt; if (perfT < 1) return;
   const avg = perfAcc / perfN, fps = 1 / avg; perfAcc = 0; perfN = 0; perfT = 0;
   // chất lượng: 'sharp' = luôn nét tối đa; 'auto' = chỉ hạ nhẹ (không dưới 1.0) khi FPS thấp kéo dài; 'smooth' = ưu tiên mượt (hạ tới prMin)
-  if (QUALITY === 'sharp') { if (prCur !== PR_MAX) { prCur = PR_MAX; renderer.setPixelRatio(prCur); resize(); resizeTargets(); } }
+  if (QUALITY === 'sharp') { const prHi = Math.min(window.devicePixelRatio || 1, 2); if (prCur !== prHi) { prCur = prHi; renderer.setPixelRatio(prCur); resize(); resizeTargets(); } }
   else if (PF.dynRes) { const lowM = QUALITY === 'smooth' || (QUALITY === 'auto' && typeof PERF !== 'undefined' && PERF.low); const floor = lowM ? PF.prMin : Math.min(PR_MAX, 1.0); const lowF = lowM ? PF.fpsLow : C.QUALITY_AUTO.fps; lowSec = fps < lowF ? lowSec + 1 : 0; let np = prCur; if (lowSec >= (lowM ? 1 : C.QUALITY_AUTO.sec)) { np = Math.max(floor, prCur - 0.1); lowSec = 0; } else if (fps > PF.fpsHigh) np = Math.min(PR_MAX, prCur + 0.1); if (np < floor) np = floor; if (Math.abs(np - prCur) > 0.01) { prCur = np; renderer.setPixelRatio(prCur); resize(); resizeTargets(); } }
   if (PF.hud) { let near = 0, ready = 0; for (const ch of chunks) { if (ch.near) near++; if (ch.ready) ready++; } hud.textContent = `${fps.toFixed(0)} FPS · ${renderer.info.render.calls} draw · ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris · res ${prCur.toFixed(2)} · chunk ${ready}/${near}`; }
 }
@@ -12993,7 +12993,7 @@ function showStyle() { const s = C.STYLES[styleIdx]; styleBtn.innerHTML = s.icon
 $('#pcOk').addEventListener('click', () => { if (PG.pend) { placeOvl(PG.pend.cell, null, PG.pend); PG.seed = 0; toast('Đã đặt — kéo tiếp để đặt món nữa'); } propCancel(); });
 $('#pcNo').addEventListener('click', () => propCancel());
 $('#pcRot').addEventListener('click', () => { if (!PG.pend) return; PG.pend.rot += Math.PI / 4; PG.g.rotation.y = PG.pend.rot; });
-const QN = { auto: 'Tự động', sharp: 'Luôn nét', smooth: 'Máy yếu' }, qBtn = $('#quality');
+const QN = { auto: 'Tự động', sharp: 'Cao nhất', smooth: 'Máy yếu' }, qBtn = $('#quality');
 function showQuality() { qBtn.innerHTML = '🖼️<span>Chất lượng: ' + QN[QUALITY] + '</span>'; qBtn.title = 'Chất lượng hình: ' + QN[QUALITY]; }
 qBtn.addEventListener('click', () => { QUALITY = QUALITY === 'auto' ? 'sharp' : QUALITY === 'sharp' ? 'smooth' : 'auto'; try { localStorage.setItem('tpmm_quality', QUALITY); } catch (e) { /* bỏ qua */ } showQuality(); toast('Chất lượng hình: ' + QN[QUALITY]); }); showQuality();
 $('#more').addEventListener('click', e => { e.stopPropagation(); document.body.classList.toggle('moreOpen'); document.body.classList.remove('todOpen'); });
@@ -14297,7 +14297,7 @@ renderFrame = (orig => function (t) {
   if (!active && QUALITY !== 'sharp') { const cap = low ? 50 : 33; if (now - PERF.renderedAt < cap) return; }   // ~20 / ~30 hình/giây khi đứng yên
   PERF.renderedAt = now; orig(t);
 })(renderFrame);
-qBtn.addEventListener('click', () => { perfApplyTier(); });   // đổi chất lượng → áp ngay
+qBtn.addEventListener('click', () => { perfApplyTier(); if (QUALITY === 'sharp') toast('Chất lượng cao nhất: bật đủ bóng đổ, khử răng cưa, hào quang, nét tối đa — không tự hạ'); });   // đổi chất lượng → áp ngay
 fxBtn.addEventListener('click', () => { if (QUALITY === 'smooth' || (QUALITY === 'auto' && PERF.low)) post.uniforms.bloomA.value = 0; });   // máy yếu: bộ lọc không bật lại hào quang
 // ---------- loop ----------
 let last = performance.now(), upT = 0, growT = 0, beaconT = 0;
