@@ -269,7 +269,7 @@ body.cine .ui, body.cine #bar, body.cine #sub, body.cine #subCat, body.cine #bui
 #distSug .dsB{display:flex;gap:6px}
 #distSug .dsB button{flex:1;border:0;border-radius:10px;padding:9px;font:inherit;font-weight:700;cursor:pointer;background:rgba(255,255,255,.12);color:inherit}
 #distSug .dsB button[data-a=ok]{background:rgba(61,107,216,.95);color:#fff}
-#style,#fxBtn,#olBtn,#vivBtn,#blBtn,#vsBtn{display:none!important}   /* nút cũ đã lỗi thời: phong cách NY/LA, bộ lọc, viền đen, rực rỡ, bật/tắt model Blender, tinh chỉnh hình */
+#style,#olBtn,#vivBtn,#blBtn,#vsBtn{display:none!important}   /* nút cũ đã lỗi thời: phong cách NY/LA, bộ lọc, viền đen, rực rỡ, bật/tắt model Blender, tinh chỉnh hình */
 </style>
 </head>
 <body>
@@ -14232,6 +14232,7 @@ renderFrame = (orig => function (t) {
   PERF.renderedAt = now; orig(t);
 })(renderFrame);
 qBtn.addEventListener('click', () => { perfApplyTier(); });   // đổi chất lượng → áp ngay
+fxBtn.addEventListener('click', () => { if (QUALITY === 'smooth' || (QUALITY === 'auto' && PERF.low)) post.uniforms.bloomA.value = 0; });   // máy yếu: bộ lọc không bật lại hào quang
 // ---------- loop ----------
 let last = performance.now(), upT = 0, growT = 0, beaconT = 0;
 function easeOutBack(t) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
