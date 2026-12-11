@@ -4274,8 +4274,8 @@ const CONFIG = {
     { name: 'Hoàng hôn ấm', warm: 0.6, vig: 0.6, lift: 0.08, sat: 1.08, tilt: 0.3, leak: 0, con: 0.95, bloom: 1.4 },
     { name: 'Mô hình thu nhỏ', warm: 0.15, vig: 0.35, lift: 0.12, sat: 0.9, tilt: 0.5, leak: 0, con: 0.85, bloom: 1.1 },
   ],
-  GHIBLI: { shadowCol: 0.6, hazeNear: 40, hazeFar: 170, haze: 0.2, bloom: 0.07, bloomR: 6, wallGradLow: 0.9, skyLight: '#8fc0ff', sunLight: '#fff7ec' },  // bóng có màu, sương xa, hào quang nắng, chuyển sáng chân tường, màu ánh trời/nắng
-  PAINT: { radius: 0, saturation: 1.1 },
+  GHIBLI: { shadowCol: 0.6, hazeNear: 70, hazeFar: 190, haze: 0.1, bloom: 0.07, bloomR: 6, wallGradLow: 0.9, skyLight: '#8fc0ff', sunLight: '#fff7ec' },  // bóng có màu, sương xa, hào quang nắng, chuyển sáng chân tường, màu ánh trời/nắng
+  PAINT: { radius: 0, saturation: 1.18 },
   PALETTE: { on: true, sat: 1.0, cool: 1.0, lift: 0 },   // hài hòa màu toàn thành phố (tắt: on:false)   // lọc nét cọ (0 = tắt) & độ bão hòa màu
 
   STYLES: [
@@ -6465,8 +6465,8 @@ function rlAtlasSoft() {
   const g = cv.getContext('2d'); g.drawImage(RL_ATLAS_IM, 0, 0); const im = g.getImageData(0, 0, W, H), d = im.data, c = new THREE.Color(), hsl = {};
   for (let i = 0; i < d.length; i += 4) {
     c.setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255); c.getHSL(hsl); let { h, s, l } = hsl; const deg = h * 360;
-    if (deg > 185 && deg < 245 && s > 0.35) { s = Math.min(s, 0.34); l = l * 0.8 + 0.12; }                 // xanh lam (kính, tường xanh): xanh xám dịu
-    else if (s > 0.3) { s = 0.28 + (s - 0.28) * 0.4; if (l < 0.62) l = l * 0.9 + 0.06; h = (h + (deg > 60 && deg < 185 ? 0 : 0.004)) % 1; }   // màu thuần → ấm, bớt chói
+    if (deg > 185 && deg < 245 && s > 0.35) { s = Math.min(s, 0.48); l = l * 0.88 + 0.07; }                 // xanh lam (kính, tường xanh): xanh xám dịu
+    else if (s > 0.3) { s = 0.3 + (s - 0.3) * 0.68; if (l < 0.62) l = l * 0.95 + 0.03; h = (h + (deg > 60 && deg < 185 ? 0 : 0.004)) % 1; }   // màu thuần → ấm, bớt chói
     c.setHSL(h, s, l); d[i] = c.r * 255; d[i + 1] = c.g * 255; d[i + 2] = c.b * 255;
   }
   g.putImageData(im, 0, 0); RL_SOFT = cv; RL_ATLAS_IM.__soft = cv;
@@ -14190,12 +14190,13 @@ const PERF = { low: false, measured: false, t: 0, acc: 0, n: 0, idle: 0, lastM: 
   PERF.measured = !!saved;
   for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove']) window.addEventListener(ev, () => { PERF.input = performance.now(); }, { passive: true });
 })();
-const PERF_BASE = { ao: post.uniforms.aoStr.value, bloom: post.uniforms.bloomA.value, samples: rtColor.samples };
+const PERF_BASE = { sat: post.uniforms.sat.value, ao: post.uniforms.aoStr.value, bloom: post.uniforms.bloomA.value, samples: rtColor.samples };
 function perfApplyTier() {
   const low = QUALITY === 'smooth' || (QUALITY === 'auto' && PERF.low);
   sun.castShadow = !low;   // tắt bóng đổ thời gian thực (vật liệu tự dịch lại 1 lần)
   post.uniforms.aoStr.value = low ? 0 : PERF_BASE.ao;
   post.uniforms.bloomA.value = low ? 0 : PERF_BASE.bloom;
+  post.uniforms.sat.value = PERF_BASE.sat + (low ? 0.12 : 0);   // máy yếu không có bóng đổ → bù màu đậm hơn cho khỏi bợt
   if (PERF_BASE.samples !== undefined && rtColor.samples !== (low ? 0 : PERF_BASE.samples)) { rtColor.samples = low ? 0 : PERF_BASE.samples; rtColor.dispose(); }   // bỏ khử răng cưa MSAA
   if (low && prCur > 0.85) { prCur = Math.min(prCur, Math.max(0.75, PR_MAX * 0.5)); renderer.setPixelRatio(prCur); resize(); resizeTargets(); }
   document.body.classList.toggle('lowTier', low);
