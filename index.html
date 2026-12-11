@@ -39,7 +39,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#a8d8f0;color:var(--fg
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 74px);left:50%;transform:translate(-50%,-8px);padding:8px 14px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #exitPhoto{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:40px;height:40px;border-radius:20px;font-size:18px;color:var(--fg);cursor:pointer;opacity:.7}
-body.photo .ui,body.photo #toast{display:none} body.photo #exitPhoto{display:block}
+body.photo .ui,body.photo #toast,body.photo #bar,body.photo #sub,body.photo #subCat,body.photo #buildStrip,body.photo #cashHud,body.photo #autoTag,body.photo #lotPanel,body.photo #fpsExit{display:none !important} body.photo #exitPhoto{display:block}
 @media (max-width:560px){.brand b{font-size:14px}#tod{width:70px}.tool{min-width:54px}}
 
 /* chế độ đi bộ FPS */
@@ -269,7 +269,7 @@ body.cine .ui, body.cine #bar, body.cine #sub, body.cine #subCat, body.cine #bui
 #distSug .dsB{display:flex;gap:6px}
 #distSug .dsB button{flex:1;border:0;border-radius:10px;padding:9px;font:inherit;font-weight:700;cursor:pointer;background:rgba(255,255,255,.12);color:inherit}
 #distSug .dsB button[data-a=ok]{background:rgba(61,107,216,.95);color:#fff}
-#style,#olBtn,#vivBtn,#blBtn,#vsBtn{display:none!important}   /* nút cũ đã lỗi thời: phong cách NY/LA, bộ lọc, viền đen, rực rỡ, bật/tắt model Blender, tinh chỉnh hình */
+#style,#olBtn,#vivBtn,#blBtn,#vsBtn,#cineBtn{display:none!important}   /* nút cũ đã lỗi thời: phong cách NY/LA, bộ lọc, viền đen, rực rỡ, bật/tắt model Blender, tinh chỉnh hình */
 </style>
 </head>
 <body>
@@ -287,7 +287,7 @@ body.cine .ui, body.cine #bar, body.cine #sub, body.cine #subCat, body.cine #bui
     <button id="style" title="Phong cách">🗽<span>Phong cách</span></button>
     <button id="fxBtn" title="Bộ lọc camera">🎞️<span>Bộ lọc</span></button>
     <button id="fpsBtn" title="Đi bộ góc nhìn thứ nhất">🚶<span>Đi bộ</span></button>
-    <button id="photo" title="Chế độ ngắm/chụp ảnh">📷<span>Ngắm</span></button>
+    <button id="photo" title="Ẩn giao diện">🙈<span>Ẩn giao diện</span></button>
     <button id="quality" title="Chất lượng hình">🖼️<span>Chất lượng</span></button>
     <button id="newmap" title="Bản đồ mới">🗺️<span>Bản đồ mới</span></button>
   </div>
@@ -304,7 +304,7 @@ body.cine .ui, body.cine #bar, body.cine #sub, body.cine #subCat, body.cine #bui
   <div id="joy"><div id="joyKnob"></div></div>
 </div>
 <div id="propConfirm" class="ui hidden"><button id="pcNo" title="Huỷ">✕</button><button id="pcRot" title="Xoay">⟳</button><button id="pcOk" title="Đặt">✓</button></div>
-<button id="exitPhoto" class="panel" title="Thoát chế độ ngắm">✕</button>
+<button id="exitPhoto" class="panel" title="Hiện giao diện">👁️</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="packs/z_bc1.js"></script>
 <script src="packs/z_ch1.js"></script>
